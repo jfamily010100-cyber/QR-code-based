@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code-Based Preventive Maintenance System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+            padding: 30px 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(10px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1e3c72;
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>QR Code-Based Preventive Maintenance System</h1>
+
+    <!-- HOME -->
+    <div class="card" id="qrSection">
+        <h2 style="text-align:center;">Scan QR to Open Maintenance Form</h2>
+        <div id="qrcode"></div>
+        <div style="text-align:center;">
+            <button onclick="openForm()">Open Form</button>
+            <button onclick="openLogin()">Admin Dashboard</button>
+        </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="card hidden" id="loginSection">
+        <h2>Admin Login</h2>
+        <input type="password" id="adminPassword" placeholder="Enter Password">
+        <button onclick="checkPassword()">Login</button>
+        <button onclick="goHome()">Back</button>
+        <p id="loginError" class="error hidden">Incorrect Password!</p>
+    </div>
+
+    <!-- FORM -->
+    <div class="card hidden" id="formSection">
+        <h2>Preventive Maintenance Form</h2>
+
+        <label>Name of Personnel:</label>
+        <input type="text" id="name">
+
+        <label>Computer Unit No:</label>
+        <input type="text" id="unit">
+
+        <label>Grade & Section:</label>
+        <input type="text" id="gradeSection">
+
+        <h3>Checklist</h3>
+        <input type="checkbox" id="monitor"> Monitor<br>
+        <input type="checkbox" id="keyboard"> Keyboard<br>
+        <input type="checkbox" id="mouse"> Mouse<br>
+        <input type="checkbox" id="cables"> Cables<br>
+        <input type="checkbox" id="antivirus"> Antivirus Updated<br><br>
+
+        <label>Issue Type:</label>
+        <select id="issue">
+            <option>No issues</option>
+            <option>Minor issue</option>
+            <option>Major issue</option>
+        </select>
+
+        <label>Description:</label>
+        <textarea id="description"></textarea>
+
+        <button onclick="submitForm()">Submit</button>
+        <button onclick="goHome()">Back</button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="card hidden" id="successSection">
+        <h2 class="success">✔ Record Successfully Saved!</h2>
+        <button onclick="goHome()">Return Home</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="card hidden" id="dashboardSection">
+        <h2>Admin Dashboard</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Unit</th>
+                    <th>Name</th>
+                    <th>Grade & Section</th>
+                    <th>Issue</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="dataTable"></tbody>
+        </table>
+        <button onclick="goHome()">Logout</button>
+    </div>
+
+</div>
+
+<script>
+
+const ADMIN_PASSWORD = "admin123";
+
+new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href,
+    width: 150,
+    height: 150
+});
+
+function hideAll() {
+    document.querySelectorAll(".card").forEach(card => card.classList.add("hidden"));
+}
+
+function goHome() {
+    hideAll();
+    document.getElementById("qrSection").classList.remove("hidden");
+}
+
+function openForm() {
+    hideAll();
+    document.getElementById("formSection").classList.remove("hidden");
+}
+
+function openLogin() {
+    hideAll();
+    document.getElementById("loginSection").classList.remove("hidden");
+}
+
+function checkPassword() {
+    let input = document.getElementById("adminPassword").value;
+    if(input === ADMIN_PASSWORD){
+        document.getElementById("loginError").classList.add("hidden");
+        document.getElementById("adminPassword").value = "";
+        openDashboard();
+    } else {
+        document.getElementById("loginError").classList.remove("hidden");
+    }
+}
+
+function openDashboard(){
+    hideAll();
+    loadData();
+    document.getElementById("dashboardSection").classList.remove("hidden");
+}
+
+function submitForm(){
+    let name = document.getElementById("name").value;
+    let unit = document.getElementById("unit").value;
+    let gradeSection = document.getElementById("gradeSection").value;
+    let issue = document.getElementById("issue").value;
+    let description = document.getElementById("description").value;
+    let date = new Date().toLocaleString();
+
+    if(name === "" || unit === "" || gradeSection === ""){
+        alert("Please fill in all required fields.");
+        return;
+    }
+
+    let record = {date, unit, name, gradeSection, issue, description};
+
+    let data = JSON.parse(localStorage.getItem("maintenanceData")) || [];
+    data.push(record);
+    localStorage.setItem("maintenanceData", JSON.stringify(data));
+
+    document.querySelectorAll("input, textarea").forEach(el => el.value = "");
+    document.querySelectorAll("input[type=checkbox]").forEach(cb => cb.checked = false);
+
+    hideAll();
+    document.getElementById("successSection").classList.remove("hidden");
+}
+
+function loadData(){
+    let data = JSON.parse(localStorage.getItem("maintenanceData")) || [];
+    let table = document.getElementById("dataTable");
+    table.innerHTML = "";
+
+    data.forEach((record, index)=>{
+        table.innerHTML += `
+            <tr>
+                <td>${record.date}</td>
+                <td>${record.unit}</td>
+                <td>${record.name}</td>
+                <td>${record.gradeSection}</td>
+                <td>${record.issue}</td>
+                <td>${record.description}</td>
+                <td><button onclick="deleteRecord(${index})">Delete</button></td>
+            </tr>
+        `;
+    });
+}
+
+function deleteRecord(index){
+    let data = JSON.parse(localStorage.getItem("maintenanceData")) || [];
+    data.splice(index,1);
+    localStorage.setItem("maintenanceData", JSON.stringify(data));
+    loadData();
+}
+
+</script>
+
+</body>
+</html>
